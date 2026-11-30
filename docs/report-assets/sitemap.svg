@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+  <defs>
+    <style>
+      .bg{fill:#101214}.box{fill:#1b1f23;stroke:#e50914;stroke-width:3}.sub{fill:#252b30;stroke:#697179;stroke-width:2}
+      .txt{font:700 28px Arial,sans-serif;fill:#fff;text-anchor:middle}.small{font:500 22px Arial,sans-serif;fill:#e2e5e8;text-anchor:middle}
+      .line{stroke:#9aa3aa;stroke-width:3;fill:none}.accent{stroke:#e50914;stroke-width:4;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="960" rx="24"/>
+  <rect class="box" x="540" y="35" width="520" height="88" rx="18"/>
+  <text class="txt" x="800" y="90">THE OCEAN GYM</text>
+  <path class="line" d="M800 123V180M130 180H1470M130 180V220M395 180V220M660 180V220M925 180V220M1190 180V220M1470 180V220"/>
+  <g>
+    <rect class="sub" x="35" y="220" width="190" height="94" rx="14"/><text class="small" x="130" y="278">Không gian</text>
+    <rect class="sub" x="300" y="220" width="190" height="94" rx="14"/><text class="small" x="395" y="278">Chương trình</text>
+    <rect class="sub" x="565" y="220" width="190" height="94" rx="14"/><text class="small" x="660" y="278">Huấn luyện viên</text>
+    <rect class="sub" x="830" y="220" width="190" height="94" rx="14"/><text class="small" x="925" y="278">Cộng đồng</text>
+    <rect class="sub" x="1095" y="220" width="190" height="94" rx="14"/><text class="small" x="1190" y="278">Bảng giá</text>
+    <rect class="sub" x="1375" y="220" width="190" height="94" rx="14"/><text class="small" x="1470" y="264">Đăng ký /</text><text class="small" x="1470" y="292">khảo sát</text>
+  </g>
+  <path class="line" d="M800 123V395H280V430M800 395H800V430M800 395H1320V430"/>
+  <rect class="box" x="80" y="430" width="400" height="84" rx="16"/><text class="txt" x="280" y="483">Hội viên</text>
+  <rect class="box" x="600" y="430" width="400" height="84" rx="16"/><text class="txt" x="800" y="483">Huấn luyện viên</text>
+  <rect class="box" x="1120" y="430" width="400" height="84" rx="16"/><text class="txt" x="1320" y="483">Quản trị viên</text>
+  <path class="line" d="M280 514V570M800 514V570M1320 514V570"/>
+  <rect class="sub" x="80" y="570" width="400" height="170" rx="16"/>
+  <text class="small" x="280" y="615">Đăng nhập · đặt lịch</text><text class="small" x="280" y="653">Lịch và buổi tập</text><text class="small" x="280" y="691">Trao đổi theo quyền</text>
+  <rect class="sub" x="600" y="570" width="400" height="170" rx="16"/>
+  <text class="small" x="800" y="615">Đăng nhập · hồ sơ</text><text class="small" x="800" y="653">Lịch được phân công</text><text class="small" x="800" y="691">Cập nhật buổi tập</text>
+  <rect class="sub" x="1120" y="570" width="400" height="170" rx="16"/>
+  <text class="small" x="1320" y="615">Yêu cầu · tài khoản</text><text class="small" x="1320" y="653">Ứng tuyển · hội thoại</text><text class="small" x="1320" y="691">Thống kê · doanh thu</text>
+  <rect x="200" y="810" width="1200" height="90" rx="16" fill="#341a1d" stroke="#e50914" stroke-width="2"/>
+  <text class="small" x="800" y="850">Ghi chú: luồng tài khoản và quản trị đầy đủ cần backend cloud được cấu hình.</text>
+  <text class="small" x="800" y="881">Backend local chỉ hỗ trợ một tập chức năng giới hạn.</text>
+</svg>

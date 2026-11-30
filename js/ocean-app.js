@@ -419,6 +419,20 @@
             }));
         },
 
+        async getTrainingSessions() {
+            return await accountApiRequest('/api/accounts/training-sessions');
+        },
+
+        async saveTrainingSession(bookingId, trainingSession) {
+            return await accountApiRequest(
+                `/api/accounts/bookings/${encodeURIComponent(bookingId)}/training-session`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify(trainingSession)
+                }
+            );
+        },
+
         async bookSession(bookingData) {
             let user = this.getCurrentUser();
             if (user) {

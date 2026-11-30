@@ -7,6 +7,9 @@ let remoteCoachApplications = [];
 let remoteRegistrations = null;
 let adminChatConversations = [];
 let activeAdminConversationId = '';
+let isChatSyncing = false;
+let lastConversationsSnapshot = '';
+let lastMessagesSnapshot = '';
 
 function formatCurrency(value) {
     return new Intl.NumberFormat('vi-VN', {
@@ -66,6 +69,10 @@ window.switchAdminTab = function(tabId) {
             content.classList.add('hidden');
         }
     });
+
+    if (tabId === 'tab-chat') {
+        renderAdminChat(true);
+    }
 };
 
 function renderRevenueChart(months) {
@@ -99,7 +106,20 @@ function renderRevenueChart(months) {
     }
 }
 
+function isQuizLead(registration) {
+    if (registration.source === 'quiz') return true;
+    if (registration.source === 'trial') return false;
+    const rawGoal = (registration.goal || '').trim().toLowerCase();
+    if (rawGoal.startsWith('quiz:')) return true;
+    if (['fat_loss', 'muscle_gain', 'general_health', 'cardio', 'tăng cơ', 'giảm mỡ', 'sức khỏe tổng thể', 'chạy bộ / cardio'].includes(rawGoal)) {
+        return true;
+    }
+    return false;
+}
+
 function goalLabel(goal) {
+    if (!goal) return 'Chưa ghi mục tiêu';
+    const clean = goal.replace(/^quiz:/i, '').trim();
     const labels = {
         fat_loss: 'Giảm mỡ',
         muscle_gain: 'Tăng cơ',
@@ -107,10 +127,10 @@ function goalLabel(goal) {
         cardio: 'Chạy bộ / cardio',
         unspecified: 'Chưa ghi mục tiêu'
     };
-    return labels[goal] || goal || labels.unspecified;
+    return labels[clean] || labels[clean.toLowerCase()] || clean || labels.unspecified;
 }
 
-// Render Leads with "+ Cấp tài khoản" button
+// Render Leads phân tách: Đăng ký trải nghiệm (Chấp nhận / Từ chối) & Tìm cách tập phù hợp (Tư vấn gói tập)
 function renderRegistrations(registrations) {
     const body = document.getElementById('registrationsTable');
     if (!body) return;
@@ -121,9 +141,9 @@ function renderRegistrations(registrations) {
     if (!list.length) {
         const row = document.createElement('tr');
         const message = document.createElement('td');
-        message.colSpan = 5;
+        message.colSpan = 7;
         message.style.cssText = 'text-align: center; color: var(--muted); padding: 24px;';
-        message.textContent = 'Không còn yêu cầu tư vấn mới cần xử lý.';
+        message.textContent = 'Không còn yêu cầu đăng ký mới cần xử lý.';
         row.appendChild(message);
         body.appendChild(row);
         return;
@@ -131,15 +151,32 @@ function renderRegistrations(registrations) {
 
     for (const registration of list) {
         const row = document.createElement('tr');
+        const isQuiz = isQuizLead(registration);
+        const currentStatus = registration.status || 'pending';
         
+        // 1. Cột Họ tên
         const name = document.createElement('td');
         const nameLabel = document.createElement('strong');
         nameLabel.textContent = registration.name;
         name.appendChild(nameLabel);
         
+        // 2. Cột Phân loại (Trải nghiệm vs Tìm cách tập)
+        const typeCell = document.createElement('td');
+        const typeBadge = document.createElement('span');
+        if (isQuiz) {
+            typeBadge.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(14,165,233,0.15); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3);';
+            typeBadge.textContent = '🎯 Tìm cách tập';
+        } else {
+            typeBadge.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3);';
+            typeBadge.textContent = '⚡ Trải nghiệm';
+        }
+        typeCell.appendChild(typeBadge);
+
+        // 3. Cột Mục tiêu
         const goal = document.createElement('td');
         goal.textContent = goalLabel(registration.goal);
         
+        // 4. Cột Số điện thoại
         const phoneCell = document.createElement('td');
         const phone = document.createElement('a');
         phone.href = `tel:${registration.phone}`;
@@ -147,24 +184,93 @@ function renderRegistrations(registrations) {
         phone.style.color = 'var(--cyan)';
         phoneCell.appendChild(phone);
         
+        // 5. Cột Thời gian
         const date = document.createElement('td');
         date.textContent = new Intl.DateTimeFormat('vi-VN', {
             dateStyle: 'short',
             timeStyle: 'short'
         }).format(new Date(registration.submittedAt));
 
-        const actionCell = document.createElement('td');
-        const provisionBtn = document.createElement('button');
-        provisionBtn.type = 'button';
-        provisionBtn.className = 'primary-btn';
-        provisionBtn.style.padding = '6px 12px';
-        provisionBtn.style.fontSize = '10px';
-        provisionBtn.style.background = 'linear-gradient(135deg, #e50914, #ff3b30)';
-        provisionBtn.textContent = '🔑 Cấp tài khoản';
-        provisionBtn.onclick = () => openProvisionMemberModal(registration);
-        actionCell.appendChild(provisionBtn);
+        // 6. Cột Trạng thái
+        const statusCell = document.createElement('td');
+        const statusBadge = document.createElement('span');
+        if (currentStatus === 'accepted') {
+            statusBadge.style.cssText = 'display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3);';
+            statusBadge.textContent = '✅ Đã chấp nhận';
+        } else if (currentStatus === 'rejected') {
+            statusBadge.style.cssText = 'display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3);';
+            statusBadge.textContent = '❌ Đã từ chối';
+        } else if (currentStatus === 'consulted') {
+            statusBadge.style.cssText = 'display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(14,165,233,0.15); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3);';
+            statusBadge.textContent = '💬 Đã tư vấn';
+        } else if (currentStatus === 'converted') {
+            statusBadge.style.cssText = 'display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3);';
+            statusBadge.textContent = '🎉 Đã cấp TK';
+        } else {
+            statusBadge.style.cssText = 'display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(234,179,8,0.15); color: #facc15; border: 1px solid rgba(234,179,8,0.3);';
+            statusBadge.textContent = isQuiz ? '⏳ Chờ tư vấn' : '⏳ Chờ duyệt';
+        }
+        statusCell.appendChild(statusBadge);
 
-        row.append(name, goal, phoneCell, date, actionCell);
+        // 7. Cột Hành động
+        const actionCell = document.createElement('td');
+        actionCell.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px; align-items: center;';
+
+        if (isQuiz) {
+            // TRƯỜNG HỢP: ĐĂNG KÝ TỪ TÌM CÁCH TẬP PHÙ HỢP -> CÓ MỤC TƯ VẤN GÓI TẬP
+            const consultBtn = document.createElement('button');
+            consultBtn.type = 'button';
+            consultBtn.className = 'primary-btn';
+            consultBtn.style.cssText = 'padding: 6px 11px; font-size: 10px; background: #0284c7; border: none; border-radius: 6px; color: #fff; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;';
+            consultBtn.textContent = '💬 Tư vấn gói tập';
+            consultBtn.title = 'Tư vấn lộ trình và gói tập phù hợp với mục tiêu của khách';
+            consultBtn.onclick = () => handleConsultLead(registration);
+            actionCell.appendChild(consultBtn);
+        } else {
+            // TRƯỜNG HỢP: ĐĂNG KÝ TRẢI NGHIỆM -> CÓ CHẤP NHẬN VÀ TỪ CHỐI
+            if (currentStatus === 'pending') {
+                // Nút Chấp nhận
+                const acceptBtn = document.createElement('button');
+                acceptBtn.type = 'button';
+                acceptBtn.className = 'primary-btn';
+                acceptBtn.style.cssText = 'padding: 6px 11px; font-size: 10px; background: #16a34a; border: none; border-radius: 6px; color: #fff; cursor: pointer; font-weight: 700;';
+                acceptBtn.textContent = '✅ Chấp nhận';
+                acceptBtn.onclick = () => handleTrialDecision(registration, 'accepted');
+                actionCell.appendChild(acceptBtn);
+
+                // Nút Từ chối
+                const rejectBtn = document.createElement('button');
+                rejectBtn.type = 'button';
+                rejectBtn.className = 'logout-btn';
+                rejectBtn.style.cssText = 'padding: 6px 11px; font-size: 10px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; color: #f87171; cursor: pointer; font-weight: 700;';
+                rejectBtn.textContent = '❌ Từ chối';
+                rejectBtn.onclick = () => handleTrialDecision(registration, 'rejected');
+                actionCell.appendChild(rejectBtn);
+            } else {
+                // Nút Xem lại tin nhắn
+                const msgBtn = document.createElement('button');
+                msgBtn.type = 'button';
+                msgBtn.className = 'secondary-btn';
+                msgBtn.style.cssText = 'padding: 5px 10px; font-size: 10px; border-radius: 6px; cursor: pointer; font-weight: 600;';
+                msgBtn.textContent = '📋 Mẫu tin nhắn';
+                msgBtn.onclick = () => openTrialMessageModal(registration, currentStatus);
+                actionCell.appendChild(msgBtn);
+            }
+        }
+
+        // Nút Cấp tài khoản khi chốt gói hội viên (Áp dụng cho cả 2 trường hợp)
+        if (currentStatus !== 'converted') {
+            const provisionBtn = document.createElement('button');
+            provisionBtn.type = 'button';
+            provisionBtn.className = 'primary-btn';
+            provisionBtn.style.cssText = 'padding: 5px 9px; font-size: 10px; background: linear-gradient(135deg, #e50914, #ff3b30); border-radius: 6px; font-weight: 700;';
+            provisionBtn.textContent = '🔑 Cấp TK';
+            provisionBtn.title = 'Bấm khi khách chốt mua gói tập Hội viên';
+            provisionBtn.onclick = () => openProvisionMemberModal(registration);
+            actionCell.appendChild(provisionBtn);
+        }
+
+        row.append(name, typeCell, goal, phoneCell, date, statusCell, actionCell);
         body.appendChild(row);
     }
 }
@@ -402,6 +508,203 @@ window.copyCredentialText = async function() {
         alert('Đã sao chép tin nhắn tài khoản. Bạn có thể dán và gửi qua Zalo / SMS.');
     } catch (error) {
         alert(error.message || 'Không thể sao chép tự động. Nội dung đã được chọn để bạn sao chép thủ công.');
+    }
+};
+
+// ==========================================
+// XỬ LÝ DUYỆT / TỪ CHỐI ĐĂNG KÝ TRẢI NGHIỆM
+// ==========================================
+async function handleTrialDecision(registration, decision) {
+    try {
+        await apiRequest(`/api/admin/registrations/${encodeURIComponent(registration.id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: decision })
+        });
+        registration.status = decision;
+        renderRegistrations(remoteRegistrations);
+    } catch (error) {
+        console.warn('Không thể lưu trạng thái lên server, tiếp tục với giao diện:', error.message);
+        registration.status = decision;
+        renderRegistrations(remoteRegistrations);
+    }
+    openTrialMessageModal(registration, decision);
+}
+
+function openTrialMessageModal(registration, decision) {
+    const isAccepted = decision === 'accepted';
+    const digits = (registration.phone || '').replace(/\D/g, '');
+    const goalText = goalLabel(registration.goal) || 'Tập luyện toàn diện';
+    
+    let message = '';
+    if (isAccepted) {
+        message = `[THE OCEAN GYM - XÁC NHẬN LỊCH TRẢI NGHIỆM]
+Chào bạn ${registration.name}!
+The Ocean Gym Thủ Đức xin thông báo: Yêu cầu đăng ký trải nghiệm tập luyện của bạn đã được CHẤP NHẬN!
+
+📍 Địa chỉ: The Ocean Gym, Thủ Đức, TP. Hồ Chí Minh
+🎯 Mục tiêu quan tâm: ${goalText}
+🎁 Buổi trải nghiệm bao gồm:
+- 01 buổi tập 1 kèm 1 cùng Huấn luyện viên chuyên nghiệp
+- Đo & phân tích chỉ số cơ thể chi tiết bằng máy InBody 770
+- Trải nghiệm toàn bộ không gian phòng tập riêng tư chuẩn quốc tế
+
+Lưu ý: Bạn vui lòng mang theo trang phục thể thao thoải mái và giày tập sạch nhé.
+📞 Hotline hỗ trợ: 0917.451.448
+The Ocean Gym rất hân hạnh được đón tiếp bạn!`;
+    } else {
+        message = `[THE OCEAN GYM - THÔNG BÁO LỊCH TRẢI NGHIỆM]
+Chào bạn ${registration.name},
+Cảm ơn bạn đã quan tâm và đăng ký trải nghiệm tập luyện tại The Ocean Gym Thủ Đức.
+
+Hiện tại số lượng suất trải nghiệm 1 kèm 1 trong tuần này đã đạt giới hạn tối đa nhằm đảm bảo không gian riêng tư và chất lượng buổi tập cho từng hội viên. Do đó phòng tập rất tiếc chưa thể sắp xếp lịch hẹn cho bạn trong khung giờ này.
+
+Chuyên viên tư vấn của The Ocean Gym sẽ chủ động liên hệ lại với bạn ngay khi có suất tập trống tiếp theo.
+📞 Hotline hỗ trợ: 0917.451.448
+Cảm ơn sự thông cảm của bạn và chúc bạn một ngày tốt lành!`;
+    }
+
+    const modal = document.getElementById('trial-response-modal');
+    document.getElementById('trial-response-icon').textContent = isAccepted ? '🎉' : 'ℹ️';
+    document.getElementById('trial-response-title').textContent = isAccepted ? 'Đã chấp nhận yêu cầu trải nghiệm!' : 'Đã từ chối yêu cầu trải nghiệm';
+    document.getElementById('trial-response-title').style.color = isAccepted ? 'var(--green)' : '#f87171';
+    document.getElementById('trial-response-desc').textContent = isAccepted 
+        ? `Đã duyệt lịch cho khách hàng ${registration.name}. Hãy sao chép tin nhắn bên dưới để gửi xác nhận cho khách qua Zalo hoặc SMS:`
+        : `Đã cập nhật từ chối cho khách hàng ${registration.name}. Hãy sao chép tin nhắn bên dưới để thông báo lịch sự cho khách qua Zalo hoặc SMS:`;
+    document.getElementById('trialResponseText').value = message;
+    
+    const zaloBtn = document.getElementById('trial-open-zalo-btn');
+    if (zaloBtn) {
+        if (digits) {
+            zaloBtn.href = `https://zalo.me/${digits}`;
+            zaloBtn.style.display = 'inline-flex';
+        } else {
+            zaloBtn.style.display = 'none';
+        }
+    }
+
+    modal.classList.remove('hidden');
+}
+
+window.closeTrialResponseModal = function() {
+    document.getElementById('trial-response-modal').classList.add('hidden');
+};
+
+window.copyTrialResponseText = async function() {
+    const text = document.getElementById('trialResponseText');
+    text.select();
+    text.setSelectionRange(0, text.value.length);
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text.value);
+        } else if (!document.execCommand('copy')) {
+            throw new Error('Trình duyệt không hỗ trợ sao chép tự động. Nội dung đã được chọn để bạn sao chép thủ công.');
+        }
+        alert('Đã sao chép văn bản thông báo! Bạn có thể dán (Ctrl+V) để gửi cho khách qua Zalo hoặc SMS.');
+    } catch (error) {
+        alert(error.message || 'Không thể sao chép tự động. Nội dung đã được chọn để bạn sao chép thủ công.');
+    }
+};
+
+// ==========================================
+// XỬ LÝ TƯ VẤN CHO KHÁCH TỪ MỤC "TÌM CÁCH TẬP PHÙ HỢP"
+// ==========================================
+async function handleConsultLead(registration) {
+    if (registration.status !== 'converted') {
+        registration.status = 'consulted';
+        try {
+            await fetch(`/api/admin/registrations/${encodeURIComponent(registration.id)}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'consulted' })
+            });
+        } catch (error) {
+            console.warn('Không thể lưu trạng thái tư vấn lên server, tiếp tục với giao diện:', error.message);
+        }
+        renderRegistrations(remoteRegistrations);
+    }
+    openConsultResponseModal(registration);
+}
+
+function openConsultResponseModal(registration) {
+    const digits = (registration.phone || '').replace(/\D/g, '');
+    const goalName = goalLabel(registration.goal) || 'Tập luyện toàn diện';
+    
+    // Gợi ý lộ trình theo mục tiêu
+    let adviceGoal = '';
+    const cleanGoal = (registration.goal || '').toLowerCase().replace(/^quiz:/, '').trim();
+    if (cleanGoal === 'muscle_gain' || cleanGoal === 'tăng cơ') {
+        adviceGoal = `• Mục tiêu: Tăng khối lượng cơ nạc (Hypertrophy), tối ưu hóa lượng protein và mức tạ tăng tiến (Progressive Overload).
+• Lộ trình khuyến nghị: 3-5 buổi/tuần, tập trung vào bài tập đa khớp (Squat, Bench, Deadlift, Pull-up) + Bổ sung thặng dư calo sạch.`;
+    } else if (cleanGoal === 'fat_loss' || cleanGoal === 'giảm mỡ') {
+        adviceGoal = `• Mục tiêu: Đốt mỡ thần tốc (Fat Loss), bảo toàn cơ bắp, thâm hụt calo an toàn và siết cơ.
+• Lộ trình khuyến nghị: Tập kháng lực kết hợp HIIT/Cardio vùng nhịp tim Zone 2 (40-45 phút/buổi) + Kiểm soát khẩu phần calo.`;
+    } else if (cleanGoal === 'cardio' || cleanGoal === 'chạy bộ / cardio') {
+        adviceGoal = `• Mục tiêu: Tăng cường sức bền tim mạch, cải thiện dung tích phổi và đốt cháy năng lượng dồi dào.
+• Lộ trình khuyến nghị: Chuỗi bài tập Cardio chuyên sâu máy tập Matrix/Technogym + Kháng lực nhẹ duy trì cơ bắp.`;
+    } else {
+        adviceGoal = `• Mục tiêu: Nâng cao thể lực tổng thể, giảm đau mỏi vai gáy/cột sống và tăng cường năng lượng làm việc.
+• Lộ trình khuyến nghị: Tập luyện cân bằng toàn thân (Full Body) 3 buổi/tuần + Giãn cơ chuyên sâu & Xông hơi Sauna phục hồi.`;
+    }
+
+    const message = `[THE OCEAN GYM - TƯ VẤN LỘ TRÌNH & GÓI TẬP CÁ NHÂN HÓA]
+Chào bạn ${registration.name}!
+The Ocean Gym Thủ Đức rất vui được đồng hành cùng bạn trên hành trình cải thiện vóc dáng. Hệ thống đã ghi nhận mục tiêu trắc nghiệm của bạn: ${goalName.toUpperCase()}.
+
+📋 PHÂN TÍCH LỘ TRÌNH TỐI ƯU DÀNH RIÊNG CHO BẠN:
+${adviceGoal}
+
+💡 CÁC GÓI TẬP ĐƯỢC THIẾT KẾ PHÙ HỢP NHẤT VỚI BẠN:
+1️⃣ GÓI CHUYỂN ĐỔI HÌNH THỂ 1:1 (36 buổi Huấn luyện viên kèm riêng trong 3 tháng):
+   • Học phí ưu đãi: 4.800.000 VNĐ (Cam kết đạt chuẩn form dáng và số đo sau khóa)
+   • Quyền lợi: Huấn luyện viên kèm 1:1 từng buổi + Thiết kế thực đơn dinh dưỡng riêng biệt + Đo InBody 770 hàng tuần.
+2️⃣ GÓI HỘI VIÊN VIP ALL-ACCESS (12 tháng):
+   • Học phí ưu đãi: 8.900.000 VNĐ / năm (Chỉ khoảng 740k/tháng)
+   • Quyền lợi: Không giới hạn thời gian tập tất cả các tầng, miễn phí xông hơi đá muối Sauna thảo mộc, tủ locker VIP và khăn tập cao cấp.
+
+🎁 ĐẶC QUYỀN TUẦN NÀY DÀNH CHO BẠN:
+The Ocean Gym thân tặng bạn 01 buổi Trải nghiệm tập luyện thực tế + Đo & Phân tích chỉ số cơ mỡ chuyên sâu bằng máy InBody 770 hoàn toàn MIỄN PHÍ.
+Bạn có thể ghé phòng tập vào ngày nào trong tuần này để Huấn luyện viên hỗ trợ trực tiếp ạ?
+
+📞 Hotline tư vấn: 0917.451.448
+📍 Địa chỉ: The Ocean Gym, Thủ Đức, TP. Hồ Chí Minh`;
+
+    const modal = document.getElementById('consult-response-modal');
+    document.getElementById('consult-client-name').textContent = registration.name;
+    document.getElementById('consult-client-goal').textContent = goalName;
+    document.getElementById('consult-client-phone').textContent = registration.phone;
+    document.getElementById('consultResponseText').value = message;
+
+    const zaloBtn = document.getElementById('consult-open-zalo-btn');
+    if (zaloBtn) {
+        if (digits) {
+            zaloBtn.href = `https://zalo.me/${digits}`;
+            zaloBtn.style.display = 'inline-flex';
+        } else {
+            zaloBtn.style.display = 'none';
+        }
+    }
+
+    modal.classList.remove('hidden');
+}
+
+window.closeConsultResponseModal = function() {
+    const modal = document.getElementById('consult-response-modal');
+    if (modal) modal.classList.add('hidden');
+};
+
+window.copyConsultResponseText = async function() {
+    const text = document.getElementById('consultResponseText');
+    text.select();
+    text.setSelectionRange(0, text.value.length);
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text.value);
+        } else if (!document.execCommand('copy')) {
+            throw new Error('Trình duyệt không hỗ trợ sao chép tự động.');
+        }
+        alert('Đã sao chép tin nhắn tư vấn gói tập! Bạn có thể dán (Ctrl+V) vào Zalo hoặc SMS để gửi cho khách hàng.');
+    } catch (error) {
+        alert(error.message || 'Nội dung đã được chọn để bạn sao chép thủ công.');
     }
 };
 
@@ -684,78 +987,123 @@ function renderAdminPosts() {
 }
 
 // Admin Live Chat
-async function renderAdminChat() {
+async function renderAdminChat(forceScrollToBottom = false) {
+    if (isChatSyncing) return;
     const container = document.getElementById('adminChatMessages');
     const conversationsContainer = document.getElementById('adminChatConversations');
     if (!container || !conversationsContainer) return;
-    conversationsContainer.textContent = 'Đang tải hộp thư...';
+
+    isChatSyncing = true;
     try {
-        adminChatConversations = await apiRequest('/api/admin/chat/conversations');
-    } catch (error) {
-        conversationsContainer.textContent = `Không tải được hộp thư: ${error.message}`;
-        container.replaceChildren();
-        return;
-    }
-
-    if (!adminChatConversations.some(conversation => conversation.id === activeAdminConversationId)) {
-        activeAdminConversationId = adminChatConversations[0]?.id || '';
-    }
-
-    conversationsContainer.replaceChildren();
-    if (!adminChatConversations.length) {
-        conversationsContainer.textContent = 'Chưa có tin nhắn. Hội thoại sẽ xuất hiện khi hội viên hoặc HLV nhắn cho Admin.';
-    }
-    for (const conversation of adminChatConversations) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.style.cssText = `display: block; width: 100%; text-align: left; padding: 11px; margin-bottom: 6px; border: 1px solid ${conversation.id === activeAdminConversationId ? 'var(--brand)' : 'var(--border)'}; border-radius: 10px; background: ${conversation.id === activeAdminConversationId ? 'rgba(229,9,20,0.12)' : 'rgba(255,255,255,0.03)'}; color: var(--text); cursor: pointer;`;
-        const title = document.createElement('strong');
-        title.style.cssText = 'display: block; font-size: 12px; overflow-wrap: anywhere;';
-        title.textContent = conversation.partnerName;
-        const preview = document.createElement('span');
-        preview.style.cssText = 'display: block; margin-top: 5px; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
-        preview.textContent = conversation.updatedAt
-            ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(conversation.updatedAt))
-            : 'Chưa có tin nhắn';
-        button.append(title, preview);
-        button.addEventListener('click', async () => {
-            activeAdminConversationId = conversation.id;
-            await renderAdminChat();
-        });
-        conversationsContainer.appendChild(button);
-    }
-
-    const input = document.getElementById('adminChatInput');
-    const submit = document.querySelector('#adminChatForm button[type="submit"]');
-    input.disabled = !activeAdminConversationId;
-    submit.disabled = !activeAdminConversationId;
-    container.replaceChildren();
-    if (!activeAdminConversationId) {
-        container.textContent = 'Chọn một hội thoại ở danh sách bên trái để đọc và trả lời tin nhắn.';
-        return;
-    }
-
-    try {
-        const messages = await apiRequest(`/api/admin/chat/conversations/${encodeURIComponent(activeAdminConversationId)}/messages`);
-        for (const message of messages) {
-            const isFromAdmin = message.senderRole === 'admin';
-            const msgDiv = document.createElement('div');
-            msgDiv.style.cssText = `align-self: ${isFromAdmin ? 'flex-end' : 'flex-start'}; max-width: 85%; background: ${isFromAdmin ? 'linear-gradient(135deg, #e50914, #b91c1c)' : 'rgba(255,255,255,0.08)'}; color: #fff; padding: 10px 14px; border-radius: 14px; border: 1px solid ${isFromAdmin ? 'transparent' : 'var(--border)'};`;
-            const meta = document.createElement('div');
-            meta.style.cssText = 'font-size: 10px; font-weight: 700; opacity: 0.85; margin-bottom: 2px;';
-            const date = message.sentAt ? new Date(message.sentAt) : new Date();
-            meta.textContent = `${message.senderName} (${message.senderRole.toUpperCase()}) • ${new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' }).format(date)}`;
-            const content = document.createElement('div');
-            content.style.cssText = 'font-size: 13px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;';
-            content.textContent = message.text;
-            msgDiv.append(meta, content);
-            container.appendChild(msgDiv);
+        const isFirstLoad = adminChatConversations.length === 0;
+        if (isFirstLoad) {
+            conversationsContainer.textContent = 'Đang tải hộp thư...';
         }
-        if (!messages.length) container.textContent = 'Chưa có tin nhắn trong hội thoại này.';
-    } catch (error) {
-        container.textContent = `Không tải được tin nhắn: ${error.message}`;
+
+        let freshConversations = [];
+        try {
+            freshConversations = await apiRequest('/api/admin/chat/conversations');
+        } catch (error) {
+            if (isFirstLoad) {
+                conversationsContainer.textContent = `Không tải được hộp thư: ${error.message}`;
+                container.replaceChildren();
+            } else {
+                console.error('Không thể cập nhật danh sách hội thoại:', error);
+            }
+            return;
+        }
+
+        adminChatConversations = freshConversations;
+        if (!adminChatConversations.some(conversation => conversation.id === activeAdminConversationId)) {
+            activeAdminConversationId = adminChatConversations[0]?.id || '';
+        }
+
+        const convSnapshot = activeAdminConversationId + '::' + JSON.stringify(adminChatConversations);
+        if (convSnapshot !== lastConversationsSnapshot || isFirstLoad) {
+            lastConversationsSnapshot = convSnapshot;
+            conversationsContainer.replaceChildren();
+
+            if (!adminChatConversations.length) {
+                conversationsContainer.textContent = 'Chưa có tin nhắn. Hội thoại sẽ xuất hiện khi hội viên hoặc HLV nhắn cho Admin.';
+            }
+
+            for (const conversation of adminChatConversations) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.style.cssText = `display: block; width: 100%; text-align: left; padding: 11px; margin-bottom: 6px; border: 1px solid ${conversation.id === activeAdminConversationId ? 'var(--brand)' : 'var(--border)'}; border-radius: 10px; background: ${conversation.id === activeAdminConversationId ? 'rgba(229,9,20,0.12)' : 'rgba(255,255,255,0.03)'}; color: var(--text); cursor: pointer; transition: background 0.15s ease;`;
+                const title = document.createElement('strong');
+                title.style.cssText = 'display: block; font-size: 12px; overflow-wrap: anywhere;';
+                title.textContent = conversation.partnerName;
+                const preview = document.createElement('span');
+                preview.style.cssText = 'display: block; margin-top: 5px; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
+                preview.textContent = conversation.updatedAt
+                    ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(conversation.updatedAt))
+                    : 'Chưa có tin nhắn';
+                button.append(title, preview);
+                button.addEventListener('click', async () => {
+                    if (activeAdminConversationId !== conversation.id) {
+                        activeAdminConversationId = conversation.id;
+                        lastMessagesSnapshot = '';
+                        await renderAdminChat(true);
+                    }
+                });
+                conversationsContainer.appendChild(button);
+            }
+        }
+
+        const input = document.getElementById('adminChatInput');
+        const submit = document.querySelector('#adminChatForm button[type="submit"]');
+        if (input) input.disabled = !activeAdminConversationId;
+        if (submit) submit.disabled = !activeAdminConversationId;
+
+        if (!activeAdminConversationId) {
+            container.replaceChildren();
+            container.textContent = 'Chọn một hội thoại ở danh sách bên trái để đọc và trả lời tin nhắn.';
+            lastMessagesSnapshot = '';
+            return;
+        }
+
+        try {
+            const messages = await apiRequest(`/api/admin/chat/conversations/${encodeURIComponent(activeAdminConversationId)}/messages`);
+            const msgSnapshot = activeAdminConversationId + '::' + JSON.stringify(messages);
+
+            if (msgSnapshot !== lastMessagesSnapshot) {
+                lastMessagesSnapshot = msgSnapshot;
+                const isNearBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 80;
+
+                container.replaceChildren();
+                for (const message of messages) {
+                    const isFromAdmin = message.senderRole === 'admin';
+                    const msgDiv = document.createElement('div');
+                    msgDiv.style.cssText = `align-self: ${isFromAdmin ? 'flex-end' : 'flex-start'}; max-width: 85%; background: ${isFromAdmin ? 'linear-gradient(135deg, #e50914, #b91c1c)' : 'rgba(255,255,255,0.08)'}; color: #fff; padding: 10px 14px; border-radius: 14px; border: 1px solid ${isFromAdmin ? 'transparent' : 'var(--border)'};`;
+                    const meta = document.createElement('div');
+                    meta.style.cssText = 'font-size: 10px; font-weight: 700; opacity: 0.85; margin-bottom: 2px;';
+                    const date = message.sentAt ? new Date(message.sentAt) : new Date();
+                    meta.textContent = `${message.senderName} (${message.senderRole.toUpperCase()}) • ${new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' }).format(date)}`;
+                    const content = document.createElement('div');
+                    content.style.cssText = 'font-size: 13px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;';
+                    content.textContent = message.text;
+                    msgDiv.append(meta, content);
+                    container.appendChild(msgDiv);
+                }
+                if (!messages.length) {
+                    container.textContent = 'Chưa có tin nhắn trong hội thoại này.';
+                }
+
+                if (forceScrollToBottom || isNearBottom) {
+                    container.scrollTop = container.scrollHeight;
+                }
+            }
+        } catch (error) {
+            if (!lastMessagesSnapshot) {
+                container.textContent = `Không tải được tin nhắn: ${error.message}`;
+            } else {
+                console.error('Không thể cập nhật tin nhắn:', error);
+            }
+        }
+    } finally {
+        isChatSyncing = false;
     }
-    container.scrollTop = container.scrollHeight;
 }
 
 window.handleAdminSendMessage = async function(e) {
@@ -771,7 +1119,8 @@ window.handleAdminSendMessage = async function(e) {
             body: JSON.stringify({ text })
         });
         input.value = '';
-        await renderAdminChat();
+        lastMessagesSnapshot = '';
+        await renderAdminChat(true);
     } catch (error) {
         alert(`Không gửi được tin nhắn: ${error.message}`);
     } finally {

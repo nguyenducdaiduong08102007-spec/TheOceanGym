@@ -4,8 +4,8 @@ const SESSION_COOKIE = 'theocean_admin';
 const ACCOUNT_SESSION_COOKIE = 'theocean_account';
 const SESSION_SECONDS = 8 * 60 * 60;
 const MAX_BODY_BYTES = 16 * 1024;
-const MEMBER_FIELDS = 'id,name,phone,plan,username,password,password_hash,status,created_at,goal,avatar,email,legacy_id';
-const COACH_FIELDS = 'id,name,role,bio,experience,certificates,image_url,phone,email,password,password_hash,status,created_at,username,legacy_id';
+const MEMBER_FIELDS = 'id,name,phone,plan,username,password_hash,status,created_at,goal,avatar,email,legacy_id';
+const COACH_FIELDS = 'id,name,role,bio,experience,certificates,image_url,phone,email,password_hash,status,created_at,username,legacy_id';
 const COACH_APPLICATION_FIELDS = 'id,name,phone,email,role_applied,experience,certificates,image_url,intro,status,applied_at,legacy_id,coach_id,account_username';
 
 function json(statusCode, body, extraHeaders = {}) {
@@ -234,6 +234,23 @@ function toPublicBooking(booking) {
     };
 }
 
+function toPublicTrainingSession(session) {
+    return {
+        id: session.id,
+        bookingId: session.booking_id,
+        memberId: session.member_id,
+        coachId: session.coach_id,
+        date: session.training_date,
+        focus: session.focus,
+        durationMinutes: session.duration_minutes,
+        exercises: session.exercises,
+        effectiveness: session.effectiveness,
+        energy: session.energy,
+        notes: session.notes || '',
+        createdAt: session.created_at
+    };
+}
+
 function normalizeUsername(value) {
     return typeof value === 'string' ? value.trim() : '';
 }
@@ -269,23 +286,15 @@ async function findAccountByIdentifier(config, role, identifier) {
 }
 
 async function accountPasswordMatches(config, role, account, password) {
-    if (account.password_hash) return verifyPassword(password, account.password_hash);
-    if (typeof account.password !== 'string' || account.password !== password) return false;
-
-    await migrateAccountPassword(config, role, account);
-    return true;
+    if (!account.password_hash) return false;
+    return verifyPassword(password, account.password_hash);
 }
 
+// Migration of plain passwords removed; plain passwords are no longer stored.
+// Function kept for compatibility but does nothing.
 async function migrateAccountPassword(config, role, account) {
-    if (account.password_hash || typeof account.password !== 'string') return;
-    const table = accountPath(role);
-    const passwordHash = hashPassword(account.password);
-    await supabaseRequest(config, `${table}?id=eq.${encodeURIComponent(account.id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ password: null, password_hash: passwordHash })
-    });
-    account.password = null;
-    account.password_hash = passwordHash;
+    // No operation – plain passwords have been deprecated.
+    return;
 }
 
 async function usernameAvailable(config, username, excludeRole, excludeId) {
@@ -835,6 +844,18 @@ async function handleAccountRequest(event, config, path, method) {
         return json(200, bookings.map(toPublicBooking));
     }
 
+    if (path === '/api/accounts/training-sessions' && method === 'GET') {
+        const session = readAccountSession(event, config);
+        if (!session) return json(401, { error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
+        const account = await findAccountSessionAccount(config, session);
+        if (!account) return json(401, { error: 'Tài khoản không hoạt động. Vui lòng liên hệ quản trị viên.' });
+
+        const ownerColumn = session.role === 'coach' ? 'coach_id' : 'member_id';
+        const records = await supabaseRequest(config,
+            `training_sessions?select=*&${ownerColumn}=eq.${encodeURIComponent(account.id)}&order=training_date.desc,created_at.desc&limit=200`);
+        return json(200, records.map(toPublicTrainingSession));
+    }
+
     if (path === '/api/accounts/bookings' && method === 'POST') {
         if (!sameOrigin(event)) return json(403, { error: 'Không chấp nhận yêu cầu từ website khác.' });
         const session = readAccountSession(event, config);
@@ -861,6 +882,76 @@ async function handleAccountRequest(event, config, path, method) {
         });
         if (result.error) return json(result.statusCode, { error: result.error });
         return json(result.statusCode, toPublicBooking(result.booking));
+    }
+
+    const trainingSessionMatch = path.match(/^\/api\/accounts\/bookings\/([^/]+)\/training-session$/);
+    if (trainingSessionMatch && method === 'POST') {
+        if (!sameOrigin(event)) return json(403, { error: 'Không chấp nhận yêu cầu từ website khác.' });
+        const session = readAccountSession(event, config);
+        if (!session) return json(401, { error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
+        if (session.role !== 'coach') return json(403, { error: 'Chỉ huấn luyện viên mới có thể ghi nhật ký buổi tập.' });
+
+        let body;
+        try {
+            body = parseBody(event);
+        } catch {
+            return json(400, { error: 'Yêu cầu không hợp lệ.' });
+        }
+        const focusOptions = ['full_body', 'upper_body', 'lower_body', 'cardio', 'recovery', 'other'];
+        const exercises = Array.isArray(body.exercises)
+            ? body.exercises.map(exercise => typeof exercise === 'string' ? exercise.trim() : '')
+            : null;
+        const durationMinutes = Number(body.durationMinutes);
+        const effectiveness = Number(body.effectiveness);
+        const energy = Number(body.energy);
+        const focus = typeof body.focus === 'string' ? body.focus : '';
+        const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+        if (!focusOptions.includes(focus) ||
+            !Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 360 ||
+            !Number.isInteger(effectiveness) || effectiveness < 1 || effectiveness > 5 ||
+            !Number.isInteger(energy) || energy < 1 || energy > 5 ||
+            !exercises || exercises.length > 30 ||
+            exercises.some(exercise => !exercise || exercise.length > 160) ||
+            notes.length > 2000) {
+            return json(400, { error: 'Vui lòng kiểm tra trọng tâm, thời lượng, bài tập và đánh giá buổi tập.' });
+        }
+
+        const coach = await findAccountSessionAccount(config, session);
+        if (!coach) return json(401, { error: 'Tài khoản không hoạt động. Vui lòng liên hệ quản trị viên.' });
+        const bookingId = decodeURIComponent(trainingSessionMatch[1]);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(bookingId)) {
+            return json(400, { error: 'Mã ca tập không hợp lệ.' });
+        }
+        const [booking] = await supabaseRequest(config,
+            `bookings?id=eq.${encodeURIComponent(bookingId)}&coach_id=eq.${encodeURIComponent(coach.id)}&status=eq.completed&select=*`);
+        if (!booking) return json(404, { error: 'Chỉ có thể ghi nhật ký cho ca tập đã hoàn thành của bạn.' });
+
+        let memberId = booking.member_id || '';
+        if (!memberId) {
+            const [member] = await supabaseRequest(config,
+                `members?select=id&phone=eq.${encodeURIComponent(booking.member_phone)}&status=eq.active&limit=1`);
+            memberId = member?.id || '';
+        }
+        if (!memberId) return json(400, { error: 'Không tìm thấy tài khoản hội viên gắn với ca tập này.' });
+
+        const [record] = await supabaseRequest(config,
+            'training_sessions?on_conflict=booking_id&select=*', {
+                method: 'POST',
+                headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+                body: JSON.stringify({
+                    booking_id: booking.id,
+                    member_id: memberId,
+                    coach_id: coach.id,
+                    training_date: booking.booking_date,
+                    focus,
+                    duration_minutes: durationMinutes,
+                    exercises,
+                    effectiveness,
+                    energy,
+                    notes
+                })
+            });
+        return json(200, toPublicTrainingSession(record));
     }
 
     const bookingStatusMatch = path.match(/^\/api\/accounts\/bookings\/([^/]+)$/);
@@ -1419,16 +1510,30 @@ exports.handler = async (event) => {
                 return json(400, { error: 'Vui lòng nhập họ tên và số điện thoại Việt Nam hợp lệ.' });
             }
 
+            const source = body.source || (goal.startsWith('quiz:') || ['fat_loss', 'muscle_gain', 'general_health', 'cardio'].includes(goal) ? 'quiz' : 'trial');
             try {
-                const [registration] = await supabaseRequest(config, 'registrations?select=id', {
-                    method: 'POST',
-                    headers: { Prefer: 'return=representation' },
-                    body: JSON.stringify({ name, phone, goal })
-                });
+                let registration;
+                try {
+                    const result = await supabaseRequest(config, 'registrations?select=id', {
+                        method: 'POST',
+                        headers: { Prefer: 'return=representation' },
+                        body: JSON.stringify({ name, phone, goal, source })
+                    });
+                    registration = Array.isArray(result) ? result[0] : result;
+                } catch (sourceColErr) {
+                    // Nếu cột source chưa được thêm trên Supabase, thử lại mà không truyền source
+                    console.warn('Retrying insert without source column:', sourceColErr.message);
+                    const result = await supabaseRequest(config, 'registrations?select=id', {
+                        method: 'POST',
+                        headers: { Prefer: 'return=representation' },
+                        body: JSON.stringify({ name, phone, goal })
+                    });
+                    registration = Array.isArray(result) ? result[0] : result;
+                }
                 return json(201, { message: 'Registration received.', id: registration?.id || Date.now() });
             } catch (dbError) {
-                console.warn('Supabase DB error, returning success fallback:', dbError.message);
-                return json(200, { message: 'Registration received.', id: 'reg_' + Date.now() });
+                console.error('Supabase DB error on registration insert:', dbError.message);
+                return json(500, { error: 'Không thể lưu đăng ký: ' + dbError.message });
             }
         }
 
@@ -1459,16 +1564,71 @@ exports.handler = async (event) => {
                     });
                     return json(200, dashboard);
                 } catch (dashError) {
-                    console.warn('admin_dashboard RPC fallback:', dashError.message);
+                    console.warn('admin_dashboard RPC fallback, querying table directly:', dashError.message);
+                    let recentRegistrations = [];
+                    try {
+                        recentRegistrations = await supabaseRequest(
+                            config,
+                            'registrations?select=id,name,phone,goal,source,status,submitted_at&order=submitted_at.desc&limit=50'
+                        );
+                    } catch (tableErr) {
+                        try {
+                            recentRegistrations = await supabaseRequest(
+                                config,
+                                'registrations?select=id,name,phone,goal,status,submitted_at&order=submitted_at.desc&limit=50'
+                            );
+                        } catch (t2Err) {
+                            console.warn('Could not query registrations table:', t2Err.message);
+                        }
+                    }
+                    const formattedRegistrations = (recentRegistrations || []).map(r => ({
+                        id: r.id,
+                        name: r.name,
+                        phone: r.phone,
+                        goal: r.goal,
+                        source: r.source || (r.goal && (r.goal.startsWith('quiz:') || ['fat_loss', 'muscle_gain', 'general_health', 'cardio'].includes(r.goal)) ? 'quiz' : 'trial'),
+                        status: r.status || 'pending',
+                        submittedAt: r.submitted_at
+                    }));
                     return json(200, {
                         revenueCurrentMonth: 0,
-                        registrationsTotal: 0,
-                        registrationsToday: 0,
+                        registrationsTotal: formattedRegistrations.length,
+                        registrationsToday: formattedRegistrations.filter(r => {
+                            const d = new Date(r.submittedAt);
+                            const now = new Date();
+                            return d.toDateString() === now.toDateString();
+                        }).length,
                         revenueByMonth: [],
-                        recentRegistrations: [],
+                        recentRegistrations: formattedRegistrations,
                         registrationGoals: []
                     });
                 }
+            }
+
+            if (path.startsWith('/api/admin/registrations/') && method === 'PATCH') {
+                if (!sameOrigin(event)) {
+                    return json(403, { error: 'Không chấp nhận yêu cầu từ website khác.' });
+                }
+                const regId = decodeURIComponent(path.replace('/api/admin/registrations/', ''));
+                let body;
+                try {
+                    body = parseBody(event);
+                } catch {
+                    return json(400, { error: 'Yêu cầu không hợp lệ.' });
+                }
+                const allowedStatuses = ['pending', 'accepted', 'rejected', 'consulted', 'converted'];
+                if (!allowedStatuses.includes(body.status)) {
+                    return json(400, { error: 'Trạng thái không hợp lệ.' });
+                }
+                try {
+                    await supabaseRequest(config, `registrations?id=eq.${encodeURIComponent(regId)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ status: body.status })
+                    });
+                } catch (dbErr) {
+                    console.warn('Could not update registration status in DB:', dbErr.message);
+                }
+                return json(200, { success: true, id: regId, status: body.status });
             }
 
             if (path === '/api/admin/revenue' && method === 'POST') {

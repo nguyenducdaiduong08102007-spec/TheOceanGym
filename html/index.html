@@ -71,6 +71,12 @@
             height: min(30rem, calc(100vh - 7rem));
         }
 
+        #coach-portal-modal > div,
+        #member-portal-modal > div {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
         select {
             color-scheme: dark;
         }
@@ -214,9 +220,9 @@
                 </div>
 
                 <!-- Primary CTA Button -->
-                <button onclick="openModal('register')" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 border border-white/40 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white hover:text-black transition duration-300 rounded">
+                <button id="header-trial-btn" onclick="openModal('register')" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 border border-white/40 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white hover:text-black transition duration-300 rounded">
                     <span data-i18n="btn_header_register">Đăng ký trải nghiệm</span>
-                    <i data-lucide="arrow-up-right" class="w-4 h-4 ml-1"></i>
+                    <span class="ml-1">↗</span>
                 </button>
 
                 <!-- Mobile menu toggle button -->
@@ -239,7 +245,7 @@
                         <span data-i18n="auth_mobile_login">🔐 Đăng nhập Hội viên / HLV</span>
                     </button>
                 </div>
-                <button onclick="openModal('register'); toggleMobileMenu()" class="w-full py-3 bg-white text-black font-semibold text-xs uppercase tracking-wider text-center rounded">
+                <button id="mobile-trial-btn" onclick="openModal('register'); toggleMobileMenu()" class="w-full py-3 bg-white text-black font-semibold text-xs uppercase tracking-wider text-center rounded">
                     <span data-i18n="btn_header_register">Đăng ký trải nghiệm</span> ↗
                 </button>
             </div>
@@ -279,12 +285,12 @@
                         <span class="ml-2 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">↗</span>
                     </a>
 
-                    <button onclick="openModal('register')" class="inline-flex items-center justify-center bg-black/60 backdrop-blur-md border border-white/40 text-white font-semibold text-xs sm:text-sm tracking-wider px-6 py-4 rounded hover:bg-white hover:text-black transition duration-300 group">
+                    <button id="hero-trial-btn" onclick="openModal('register')" class="inline-flex items-center justify-center bg-black/60 backdrop-blur-md border border-white/40 text-white font-semibold text-xs sm:text-sm tracking-wider px-6 py-4 rounded hover:bg-white hover:text-black transition duration-300 group">
                         <span data-i18n="btn_trial">Đăng ký trải nghiệm</span>
                         <span class="ml-2 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">↗</span>
                     </button>
 
-                    <button onclick="openQuizModal()" class="inline-flex items-center justify-center text-white font-semibold text-xs sm:text-sm tracking-wider px-4 py-3 rounded border border-white/20 bg-white/5 hover:bg-white/10 transition">
+                    <button id="hero-quiz-btn" onclick="openQuizModal()" class="inline-flex items-center justify-center text-white font-semibold text-xs sm:text-sm tracking-wider px-4 py-3 rounded border border-white/20 bg-white/5 hover:bg-white/10 transition">
                         <span data-i18n="btn_quiz">Tìm cách tập phù hợp</span>
                     </button>
                 </div>
@@ -432,9 +438,6 @@
                             <span class="text-black" id="floor-eq">Hammer Strength, Eleiko Barbell</span>
                         </div>
                     </div>
-                    <button onclick="openModal('register')" class="w-full py-3.5 bg-black text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-gray-800 transition">
-                        <span data-i18n="btn_book_tour">ĐẶT LỊCH THAM QUAN TẦNG NÀY</span> ↗
-                    </button>
                 </div>
 
             </div>
@@ -468,7 +471,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p1_name">GIẢM MỠ SĂN CHẮC</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p1_desc">Tối ưu hoá calo tiêu hao, đốt mỡ nội tạng mà không làm mất khối lượng cơ tự nhiên.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -480,7 +483,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p2_name">TĂNG CƠ CHUẨN PHOM</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p2_desc">Xây dựng mật độ cơ bắp dày dặn, siết nét chuẩn tỷ lệ vàng cơ thể.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -492,7 +495,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p3_name">SỬA TƯ THẾ & CỘT SỐNG</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p3_desc">Khắc phục gù lưng, đau cổ vai gáy dân văn phòng, cân bằng xương chậu.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -504,7 +507,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p4_name">TẬP DOANH NHÂN</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p4_desc">Lịch tập linh hoạt theo giờ bận rộn, phục hồi năng lượng làm việc đỉnh cao.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -516,7 +519,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p5_name">PHỤC HỒI CHẤN THƯƠNG</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p5_desc">Giải phóng điểm cơ căng xoắn, lấy lại độ linh hoạt khớp sau chấn thương.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -528,7 +531,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p6_name">SIẾT DÁNG SỰ KIỆN</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p6_desc">Chương trình cấp tốc 6-8 tuần giúp bạn tỏa sáng trong các sự kiện quan trọng.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -540,7 +543,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p7_name">KIẾN TẠO VÒNG 3 NỮ</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p7_desc">Tập trung làm đầy đặn, săn chắc vòng 3 mà không làm thô đùi.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -552,7 +555,7 @@
                         <h3 class="text-xl font-extrabold uppercase font-display text-white mb-2 group-hover:text-brand-red transition" data-i18n="p8_name">HYBRID ATHLETE</h3>
                         <p class="text-xs text-gray-400 leading-relaxed mb-4" data-i18n="p8_desc">Kết hợp sức mạnh kháng lực và VO2 Max cho vận động viên phong trào.</p>
                     </div>
-                    <button onclick="openModal('register')" class="text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
+                    <button onclick="openModal('register')" class="program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10">
                         <span data-i18n="register_consult">Đăng ký tư vấn</span> ↗
                     </button>
                 </div>
@@ -574,7 +577,7 @@
                     <button id="apply-coach-cta" onclick="openApplyCoachModal()" class="px-5 py-3 bg-black text-white hover:bg-zinc-800 text-xs font-bold uppercase tracking-wider rounded-lg transition shadow-md flex items-center gap-2">
                         <span>📝 Ứng tuyển Huấn Luyện Viên</span> ↗
                     </button>
-                    <button onclick="openBookingModal()" class="px-5 py-3 border border-black text-black hover:bg-black hover:text-white text-xs font-bold uppercase tracking-wider rounded-lg transition">
+                    <button id="coach-booking-cta" onclick="openBookingModal()" class="px-5 py-3 border border-black text-black hover:bg-black hover:text-white text-xs font-bold uppercase tracking-wider rounded-lg transition">
                         <span>📅 Đặt lịch tập PT</span>
                     </button>
                 </div>
@@ -642,7 +645,7 @@
                             <p class="text-xs text-gray-400 mt-0.5">Dựa trên 1,200+ đánh giá thực tế của Hội viên</p>
                         </div>
                     </div>
-                    <button onclick="openReviewModal()" class="px-5 py-3 bg-white text-black hover:bg-gray-200 font-bold text-xs uppercase tracking-wider rounded-lg transition shadow-lg flex items-center gap-2">
+                    <button id="write-review-btn" onclick="openReviewModal()" class="px-5 py-3 bg-white text-black hover:bg-gray-200 font-bold text-xs uppercase tracking-wider rounded-lg transition shadow-lg flex items-center gap-2">
                         <span>✍️ Viết đánh giá phòng & HLV</span>
                     </button>
                 </div>
@@ -675,7 +678,7 @@
                             <li data-i18n="price_basic_feature3">• Sử dụng không gian chung</li>
                         </ul>
                     </div>
-                    <button onclick="openModal('register')" class="mt-8 w-full py-3 border border-black text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-black hover:text-white transition" data-i18n="register">Đăng ký</button>
+                    <button onclick="openModal('register')" class="pricing-plan-btn mt-8 w-full py-3 border border-black text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-black hover:text-white transition" data-i18n="register">Đăng ký</button>
                 </div>
 
                 <div class="bg-black text-white rounded-xl p-8 border border-black flex flex-col justify-between relative shadow-xl transform md:-translate-y-2">
@@ -689,7 +692,7 @@
                             <li data-i18n="price_transform_feature3">• Ưu tiên slot & recovery lounge</li>
                         </ul>
                     </div>
-                    <button onclick="openModal('register')" class="mt-8 w-full py-3 bg-white text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-gray-200 transition" data-i18n="register">Đăng ký</button>
+                    <button onclick="openModal('register')" class="pricing-plan-btn mt-8 w-full py-3 bg-white text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-gray-200 transition" data-i18n="register">Đăng ký</button>
                 </div>
 
                 <div class="bg-white rounded-xl p-8 border border-gray-200 flex flex-col justify-between shadow-sm">
@@ -702,7 +705,7 @@
                             <li data-i18n="price_vip_feature3">• Sauna + locker + recovery tối ưu</li>
                         </ul>
                     </div>
-                    <button onclick="openModal('register')" class="mt-8 w-full py-3 border border-black text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-black hover:text-white transition" data-i18n="register">Đăng ký</button>
+                    <button onclick="openModal('register')" class="pricing-plan-btn mt-8 w-full py-3 border border-black text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-black hover:text-white transition" data-i18n="register">Đăng ký</button>
                 </div>
             </div>
         </div>
@@ -731,9 +734,14 @@
                 </div>
 
                 <div class="lg:col-span-4 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-widest text-gray-500" data-i18n="footer_contact_heading">Liên hệ</h4>
-                    <a href="tel:0917451448" class="block text-sm text-gray-300 hover:text-white">0917.451.448</a>
-                    <a href="tel:0917451448" class="block text-sm text-gray-300 hover:text-white" data-i18n="call_us">Gọi để được tư vấn</a>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-gray-500" data-i18n="footer_students_heading">Sinh viên thực hiện</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li>LÊ THỊ NGỌC TUYẾT 6651071091</li>
+                        <li>NGUYỄN ĐỨC ĐẠI DƯƠNG 6651071011</li>
+                        <li>NGUYỄN HOÀI HẬN 6651071020</li>
+                        <li>NGÔ THỊ NGỌC ÁNH 6651071003</li>
+                        <li>VŨ BẢO AN 6651071001</li>
+                    </ul>
                 </div>
             </div>
 
@@ -781,7 +789,7 @@
                     <div id="quiz-result" class="text-xl font-black uppercase text-white"></div>
                     <p id="quiz-result-details" class="text-sm text-gray-300"></p>
                 </div>
-                <button onclick="closeQuizModal(); openModal('register')" class="w-full py-3 bg-white text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-gray-200 transition" data-i18n="quiz_register">ĐĂNG KÝ TƯ VẤN</button>
+                <button onclick="closeQuizModal(); openModal('register', 'quiz')" class="w-full py-3 bg-white text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-gray-200 transition" data-i18n="quiz_register">ĐĂNG KÝ TƯ VẤN</button>
             </div>
         </div>
     </div>
@@ -818,6 +826,7 @@
                     <input id="register-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" minlength="10" maxlength="12" pattern="(?:\+84|0)(?:3|5|7|8|9)[0-9]{8}" title="Nhập số di động Việt Nam hợp lệ, ví dụ 0901234567" data-i18n-title="form_phone_title" data-i18n-placeholder="form_phone_placeholder" placeholder="0901234567" class="w-full bg-black/50 border border-white/20 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red">
                 </div>
                 <input id="register-goal" name="goal" type="hidden">
+                <input id="register-source" name="source" type="hidden" value="trial">
                 <p class="text-xs text-gray-400" data-i18n="form_privacy_notice">Thông tin chỉ được dùng để liên hệ tư vấn và được lưu trên hệ thống của phòng tập.</p>
                 <p id="register-error" class="hidden text-sm text-red-300" role="alert"></p>
                 <button type="submit" class="w-full py-3 bg-white text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-gray-200 transition">
@@ -1193,6 +1202,19 @@
                 <div id="member-bookings-list" class="space-y-3">
                     <!-- Populated dynamically -->
                 </div>
+
+                <section class="pt-5 border-t border-white/10 space-y-4">
+                    <div>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-gray-300">Tiến độ & nhật ký tập luyện</h4>
+                        <p class="text-xs text-gray-500 mt-1">HLV ghi nhận sau ca tập hoàn thành; dữ liệu giúp theo dõi quá trình và tham khảo buổi tiếp theo.</p>
+                    </div>
+                    <div id="member-training-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div id="member-training-recommendation" class="p-4 rounded-xl bg-brand-red/10 border border-brand-red/30 text-sm text-gray-200"></div>
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Các buổi gần đây</h5>
+                        <div id="member-training-history" class="space-y-3"></div>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -1259,7 +1281,28 @@
         }
 
         // Toggle Modals
-        function openModal(id) {
+        function openModal(id, source = 'trial') {
+            if (id === 'register') {
+                const user = window.OceanApp ? OceanApp.getCurrentUser() : null;
+                if (user) {
+                    if (user.role === 'coach') {
+                        openCoachPortalModal('schedule');
+                    } else {
+                        openBookingModal();
+                    }
+                    return;
+                }
+                const sourceInput = document.getElementById('register-source');
+                if (sourceInput) sourceInput.value = source;
+                if (source !== 'quiz') {
+                    const goalInput = document.getElementById('register-goal');
+                    if (goalInput) goalInput.value = '';
+                }
+                const modalTitle = document.querySelector('#register-modal [data-i18n="form_title"]');
+                if (modalTitle) {
+                    modalTitle.textContent = source === 'quiz' ? 'ĐĂNG KÝ TƯ VẤN LỘ TRÌNH' : 'ĐĂNG KÝ TRẢI NGHIỆM';
+                }
+            }
             const modal = document.getElementById(id + '-modal');
             if (!modal) return;
             modal.classList.remove('hidden');
@@ -1282,6 +1325,8 @@
             quizAnswers.goal = '';
             quizAnswers.frequency = '';
             document.getElementById('register-goal').value = '';
+            const sourceInput = document.getElementById('register-source');
+            if (sourceInput) sourceInput.value = 'quiz';
             if (modal) modal.classList.remove('hidden');
             if (firstStep) firstStep.classList.remove('hidden');
             if (secondStep) secondStep.classList.add('hidden');
@@ -1318,6 +1363,8 @@
                 document.getElementById('quiz-result-details').textContent =
                     `${copy.quiz_frequency_label}: ${copy[`quiz_frequency_${quizAnswers.frequency.replace('-', '_')}`]}. ${copy[`quiz_recommend_${quizAnswers.goal}`]}`;
                 document.getElementById('register-goal').value = quizAnswers.goal;
+                const sourceInput = document.getElementById('register-source');
+                if (sourceInput) sourceInput.value = 'quiz';
             }
         }
 
@@ -1404,18 +1451,19 @@
 
             const name = form.elements.name.value.trim();
             const phone = form.elements.phone.value.trim();
-            const goal = form.elements.goal.value;
+            const goal = form.elements.goal ? form.elements.goal.value : '';
+            const source = (form.elements.source && form.elements.source.value) || (goal ? 'quiz' : 'trial');
 
             try {
                 const response = await fetch('/api/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, phone, goal })
+                    body: JSON.stringify({ name, phone, goal, source })
                 });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error || i18n[activeLanguage].form_error);
                 if (window.OceanApp && typeof OceanApp.saveRegistration === 'function') {
-                    OceanApp.saveRegistration({ name, phone, goal });
+                    OceanApp.saveRegistration({ name, phone, goal, source });
                 }
                 form.reset();
                 closeModal('register');
@@ -1423,7 +1471,7 @@
             } catch (requestError) {
                 // Seamless fallback: If backend server or Supabase is not connected yet, save locally
                 if (window.OceanApp && typeof OceanApp.saveRegistration === 'function') {
-                    OceanApp.saveRegistration({ name, phone, goal });
+                    OceanApp.saveRegistration({ name, phone, goal, source });
                     form.reset();
                     closeModal('register');
                     showToast(i18n[activeLanguage].form_success);
@@ -1683,7 +1731,6 @@
                 search_cat_pricing: 'Giá tập',
                 search_reviews: 'Đánh giá hội viên',
                 search_cat_community: 'Cộng đồng',
-                call_us: 'Gọi để được tư vấn',
                 footer_location: 'Thủ Đức, TP.HCM',
                 page_title: 'THE OCEAN GYM - Private Gym Tại Thủ Đức',
                 register_consult: 'Đăng ký tư vấn',
@@ -1698,7 +1745,7 @@
                 community_title: 'HỘI VIÊN NÓI GÌ VỀ THE OCEAN',
                 footer_desc: 'Private gym tại Thủ Đức với mô hình tập luyện 1 kèm 1, không gian riêng tư và lộ trình hướng tới mục tiêu rõ ràng.',
                 footer_nav_heading: 'Điều hướng',
-                footer_contact_heading: 'Liên hệ',
+                footer_students_heading: 'Sinh viên thực hiện',
                 footer_copyright: '© 2026 THE OCEAN GYM THỦ ĐỨC. ALL RIGHTS RESERVED.',
                 auth_login_btn: 'Đăng nhập',
                 auth_mobile_login: '🔐 Đăng nhập Hội viên / HLV',
@@ -1722,7 +1769,11 @@
                 auth_menu_review: '⭐ Đánh giá Phòng & HLV',
                 auth_menu_coach_portal: '💪 Cổng Huấn Luyện Viên',
                 auth_menu_coach_schedule: '📅 Ai đã đặt lịch / Ca dạy',
-                auth_menu_settings: '⚙️ Đổi thông tin đăng nhập'
+                auth_menu_settings: '⚙️ Đổi thông tin đăng nhập',
+                btn_header_member_book: 'Đặt lịch PT',
+                btn_header_coach_schedule: 'Lịch ca dạy',
+                btn_hero_member_book: 'Đặt lịch tập với Coach',
+                btn_hero_coach_schedule: 'Xem ca dạy của tôi'
             },
             en: {
                 nav_programs: 'Training Programs',
@@ -1880,7 +1931,6 @@
                 search_cat_pricing: 'Pricing',
                 search_reviews: 'Member reviews',
                 search_cat_community: 'Community',
-                call_us: 'Call for a consultation',
                 footer_location: 'Thu Duc, Ho Chi Minh City',
                 page_title: 'THE OCEAN GYM - Private Gym in Thu Duc',
                 register_consult: 'Book a consultation',
@@ -1895,7 +1945,7 @@
                 community_title: 'WHAT OUR MEMBERS SAY',
                 footer_desc: 'Private training in Thu Duc, with one-on-one coaching, a quiet space and programs built around your goals.',
                 footer_nav_heading: 'Explore',
-                footer_contact_heading: 'Contact',
+                footer_students_heading: 'Student Contributors',
                 footer_copyright: '© 2026 THE OCEAN GYM THU DUC. ALL RIGHTS RESERVED.',
                 auth_login_btn: 'Log In',
                 auth_mobile_login: '🔐 Member / Coach Login',
@@ -1919,7 +1969,11 @@
                 auth_menu_review: '⭐ Rate Gym & Coach',
                 auth_menu_coach_portal: '💪 Coach Portal',
                 auth_menu_coach_schedule: '📅 Teaching Schedule',
-                auth_menu_settings: '⚙️ Change Login Credentials'
+                auth_menu_settings: '⚙️ Change Login Credentials',
+                btn_header_member_book: 'Book PT Session',
+                btn_header_coach_schedule: 'Coach Schedule',
+                btn_hero_member_book: 'Book a Coach Session',
+                btn_hero_coach_schedule: 'View My Sessions'
             }
         };
 
@@ -1974,10 +2028,55 @@
         let activeAuthRole = 'member';
         let currentReviewRating = 5;
 
+        function updateHeaderCtas(user) {
+            const t = i18n[activeLanguage] || {};
+            const headerButton = document.getElementById('header-trial-btn');
+            const mobileButton = document.getElementById('mobile-trial-btn');
+            const heroButton = document.getElementById('hero-trial-btn');
+            const coachBookingButton = document.getElementById('coach-booking-cta');
+            const isCoach = user?.role === 'coach';
+            const isMember = Boolean(user) && !isCoach;
+            if (coachBookingButton) coachBookingButton.classList.toggle('hidden', isCoach);
+            const label = isCoach
+                ? (t.btn_header_coach_schedule || 'Lịch ca dạy')
+                : isMember
+                    ? (t.btn_header_member_book || 'Đặt lịch PT')
+                    : (t.btn_header_register || 'Đăng ký trải nghiệm');
+            const action = isCoach
+                ? () => openCoachPortalModal('schedule')
+                : isMember
+                    ? () => openBookingModal()
+                    : () => openModal('register');
+
+            if (headerButton) {
+                headerButton.replaceChildren(document.createTextNode(label), document.createTextNode(' ↗'));
+                headerButton.onclick = action;
+            }
+            if (mobileButton) {
+                const mobileLabel = isCoach || isMember ? `📅 ${label}` : label;
+                mobileButton.replaceChildren(document.createTextNode(`${mobileLabel} ↗`));
+                mobileButton.onclick = () => {
+                    action();
+                    toggleMobileMenu();
+                };
+            }
+            if (heroButton) {
+                const heroLabel = isCoach
+                    ? (t.btn_hero_coach_schedule || 'Xem ca dạy của tôi')
+                    : isMember
+                        ? (t.btn_hero_member_book || 'Đặt lịch tập với Coach')
+                        : (t.btn_trial || 'Đăng ký trải nghiệm');
+                heroButton.replaceChildren(document.createTextNode(`${heroLabel} ↗`));
+                heroButton.onclick = action;
+            }
+        }
+
         // Sync Auth UI
         function updateAuthUI() {
             if (!window.OceanApp) return;
             const user = OceanApp.getCurrentUser();
+            const t = (typeof i18n !== 'undefined' && i18n[activeLanguage]) ? i18n[activeLanguage] : {};
+            updateHeaderCtas(user);
             const loginBtn = document.getElementById('nav-login-btn');
             const userMenu = document.getElementById('nav-user-menu');
             const userName = document.getElementById('nav-user-name');
@@ -2035,6 +2134,7 @@
                         </div>
                     `;
                 }
+
             } else {
                 if (loginBtn) loginBtn.classList.remove('hidden');
                 if (userMenu) userMenu.classList.add('hidden');
@@ -2046,6 +2146,78 @@
                         </button>
                     `;
                 }
+
+            }
+
+            // ==========================================
+            // XỬ LÝ ĐỒNG BỘ NGỮ CẢNH THEO VAI TRÒ (COACH / MEMBER / GUEST)
+            // ==========================================
+            const isCoachUser = Boolean(user && user.role === 'coach');
+            const isMemberUser = Boolean(user && user.role === 'member');
+
+            // 2. Nút trắc nghiệm ở Hero banner: HLV không cần làm quiz tìm cách tập
+            const heroQuizBtn = document.getElementById('hero-quiz-btn');
+            if (heroQuizBtn) {
+                heroQuizBtn.classList.toggle('hidden', isCoachUser);
+            }
+
+            // 3. Nút viết đánh giá phòng & HLV: Chỉ dành cho hội viên
+            const writeReviewBtn = document.getElementById('write-review-btn');
+            if (writeReviewBtn) {
+                writeReviewBtn.classList.toggle('hidden', isCoachUser);
+            }
+
+            // 4. 8 Lộ trình tập luyện: HLV là người dạy, không "Đăng ký tư vấn"
+            const programButtons = document.querySelectorAll('.program-consult-btn');
+            programButtons.forEach(btn => {
+                if (isCoachUser) {
+                    btn.style.pointerEvents = 'none';
+                    btn.className = 'program-consult-btn text-[11px] font-semibold text-gray-400 flex items-center gap-1.5 pt-4 border-t border-white/10';
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span> <span>${activeLanguage === 'en' ? 'Coach-Led Curriculum' : 'Giáo trình bạn phụ trách & giảng dạy'}</span>`;
+                } else if (isMemberUser) {
+                    btn.style.pointerEvents = 'auto';
+                    btn.className = 'program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10 cursor-pointer';
+                    btn.innerHTML = `<span>${activeLanguage === 'en' ? 'Book this program' : 'Đặt lịch tập lộ trình này'}</span> ↗`;
+                    btn.onclick = () => openBookingModal();
+                } else {
+                    btn.style.pointerEvents = 'auto';
+                    btn.className = 'program-consult-btn text-xs font-bold uppercase tracking-wider text-white hover:text-gray-300 flex items-center gap-1 pt-4 border-t border-white/10 cursor-pointer';
+                    btn.innerHTML = `<span data-i18n="register_consult">${t.register_consult || 'Đăng ký tư vấn'}</span> ↗`;
+                    btn.onclick = () => openModal('register');
+                }
+            });
+
+            // 5. Bảng giá gói tập: HLV không mua gói tập hội viên
+            const pricingButtons = document.querySelectorAll('.pricing-plan-btn');
+            pricingButtons.forEach(btn => {
+                const parent = btn.parentElement;
+                let badge = parent.querySelector('.pricing-coach-badge');
+                if (isCoachUser) {
+                    btn.classList.add('hidden');
+                    if (!badge) {
+                        badge = document.createElement('div');
+                        badge.className = 'pricing-coach-badge mt-8 w-full py-2.5 text-center text-xs font-semibold text-gray-400 border border-dashed border-gray-400/30 rounded';
+                        badge.textContent = activeLanguage === 'en' ? 'Member Training Package' : 'Gói dịch vụ Hội viên';
+                        parent.appendChild(badge);
+                    } else {
+                        badge.classList.remove('hidden');
+                    }
+                } else {
+                    if (badge) badge.classList.add('hidden');
+                    btn.classList.remove('hidden');
+                    if (isMemberUser) {
+                        btn.textContent = activeLanguage === 'en' ? 'Upgrade / Renew Package' : 'Gia hạn / Nâng cấp gói';
+                        btn.onclick = () => toggleChatWidget();
+                    } else {
+                        btn.textContent = t.register || 'Đăng ký';
+                        btn.onclick = () => openModal('register');
+                    }
+                }
+            });
+
+            // 6. Cập nhật lại Grid Huấn luyện viên
+            if (typeof renderCoachesGrid === 'function' && document.getElementById('coaches-grid')) {
+                renderCoachesGrid();
             }
         }
 
@@ -2227,6 +2399,8 @@
             const coaches = OceanApp.getCoaches().filter(coach => coach.status !== 'inactive');
             const bookingSelect = document.getElementById('booking-coach-select');
             const reviewSelect = document.getElementById('review-coach-select');
+            const user = window.OceanApp ? OceanApp.getCurrentUser() : null;
+            const isCoachUser = Boolean(user && user.role === 'coach');
 
             if (bookingSelect) bookingSelect.replaceChildren();
             if (reviewSelect) reviewSelect.replaceChildren();
@@ -2235,6 +2409,34 @@
                 const safeImage = /^(https?:\/\/|\.\.?\/assets\/)/i.test(coach.img || '')
                     ? escapeCoachHtml(coach.img)
                     : '../assets/images/coach-hai.jpg';
+
+                const isSelfCoach = isCoachUser && (
+                    coach.id === user.id ||
+                    (coach.name && user.name && coach.name.trim().toLowerCase() === user.name.trim().toLowerCase()) ||
+                    (coach.username && user.username && coach.username === user.username)
+                );
+
+                let coachActionHtml = '';
+                if (isSelfCoach) {
+                    coachActionHtml = `
+                        <button type="button" class="coach-self-btn w-full py-3 bg-brand-red hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider rounded-lg transition flex items-center justify-center gap-1.5 shadow-md">
+                            <span>⚙️ Hồ sơ & Ca dạy của tôi</span> ↗
+                        </button>
+                    `;
+                } else if (isCoachUser) {
+                    coachActionHtml = `
+                        <div class="w-full py-3 text-center bg-gray-100 text-gray-600 font-bold text-xs uppercase tracking-wider rounded-lg border border-gray-200">
+                            <span>Đồng nghiệp The Ocean Gym</span>
+                        </div>
+                    `;
+                } else {
+                    coachActionHtml = `
+                        <button type="button" class="coach-book-btn w-full py-3 bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>Đặt lịch với ${escapeCoachHtml(coach.name)}</span> ↗
+                        </button>
+                    `;
+                }
+
                 // Card for home page
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between';
@@ -2255,12 +2457,18 @@
                         </div>
                     </div>
                     <div class="p-6 pt-0">
-                        <button class="w-full py-3 bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
-                            <span>Đặt lịch với ${escapeCoachHtml(coach.name)}</span> ↗
-                        </button>
+                        ${coachActionHtml}
                     </div>
                 `;
-                card.querySelector('button').addEventListener('click', () => openBookingModal(coach.id));
+
+                const bookBtn = card.querySelector('.coach-book-btn');
+                if (bookBtn) {
+                    bookBtn.addEventListener('click', () => openBookingModal(coach.id));
+                }
+                const selfBtn = card.querySelector('.coach-self-btn');
+                if (selfBtn) {
+                    selfBtn.addEventListener('click', () => openCoachPortalModal('bookings'));
+                }
                 container.appendChild(card);
 
                 // Populate selects
@@ -2625,6 +2833,15 @@
                 return;
             }
 
+            let trainingSessions;
+            try {
+                trainingSessions = await OceanApp.getTrainingSessions();
+            } catch (error) {
+                list.innerHTML = `<div class="p-6 bg-red-950/40 border border-red-900 rounded-xl text-center text-xs text-red-200">Không thể tải nhật ký buổi tập: ${escapeCoachHtml(error.message)}</div>`;
+                return;
+            }
+            const trainingByBooking = new Map(trainingSessions.map(trainingSession => [trainingSession.bookingId, trainingSession]));
+
             const statusLabels = {
                 confirmed: ['Đã xác nhận', 'bg-green-500/20 text-green-400'],
                 completed: ['Đã hoàn thành', 'bg-blue-500/20 text-blue-300'],
@@ -2653,13 +2870,134 @@
                                 <button type="button" data-booking-id="${safeId}" data-status="completed" class="coach-booking-action text-[10px] font-bold text-green-300 hover:text-white">Hoàn thành</button>
                                 <button type="button" data-booking-id="${safeId}" data-status="cancelled" class="coach-booking-action text-[10px] font-bold text-red-300 hover:text-white">Hủy ca</button>
                             </div>` : ''}
+                        ${booking.status === 'completed' && serverBookingIds.has(booking.id) ? `
+                            <button type="button" data-booking-id="${safeId}" class="coach-training-action mt-2 text-[10px] font-bold text-cyan-300 hover:text-white">
+                                ${trainingByBooking.has(booking.id) ? 'Cập nhật nhật ký buổi tập' : '+ Ghi nhật ký buổi tập'}
+                            </button>` : ''}
                     </div>
+                    <div class="coach-training-editor hidden w-full basis-full"></div>
                 `;
                 list.appendChild(item);
+                const trainingButton = item.querySelector('.coach-training-action');
+                if (trainingButton) {
+                    trainingButton.addEventListener('click', () => {
+                        const editor = item.querySelector('.coach-training-editor');
+                        if (!editor.classList.contains('hidden')) {
+                            editor.classList.add('hidden');
+                            return;
+                        }
+                        renderCoachTrainingEditor(
+                            booking,
+                            editor,
+                            trainingByBooking.get(booking.id) || null
+                        );
+                    });
+                }
             }
             list.querySelectorAll('.coach-booking-action').forEach(button => {
                 button.addEventListener('click', () => updateCoachBookingStatus(button.dataset.bookingId, button.dataset.status));
             });
+        }
+
+        const trainingFocusLabels = {
+            full_body: 'Toàn thân',
+            upper_body: 'Thân trên',
+            lower_body: 'Thân dưới',
+            cardio: 'Cardio / sức bền',
+            recovery: 'Phục hồi / vận động nhẹ',
+            other: 'Khác'
+        };
+
+        function renderCoachTrainingEditor(booking, editor, existingSession) {
+            editor.replaceChildren();
+            editor.className = 'coach-training-editor mt-4 p-4 bg-black/30 border border-white/10 rounded-xl';
+            editor.innerHTML = `
+                <form class="coach-training-form space-y-3">
+                    <p class="text-xs text-gray-400">Ghi nhận buổi tập ngày ${escapeCoachHtml(booking.date)}. Mỗi dòng là một bài tập; có thể ghi kèm số hiệp, số lần và mức tạ.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-gray-400 mb-1">Trọng tâm buổi tập</label>
+                            <select name="focus" required class="w-full bg-zinc-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="full_body">Toàn thân</option>
+                                <option value="upper_body">Thân trên</option>
+                                <option value="lower_body">Thân dưới</option>
+                                <option value="cardio">Cardio / sức bền</option>
+                                <option value="recovery">Phục hồi / vận động nhẹ</option>
+                                <option value="other">Khác</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-gray-400 mb-1">Thời lượng (phút)</label>
+                            <input name="durationMinutes" type="number" min="5" max="360" step="1" required class="w-full bg-zinc-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold uppercase text-gray-400 mb-1">Danh sách bài tập</label>
+                        <textarea name="exercises" rows="3" maxlength="5000" placeholder="Squat - 3 hiệp x 8 lần x 40kg&#10;Plank - 3 hiệp x 30 giây" class="w-full bg-zinc-900 border border-white/15 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-brand-red resize-y"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-gray-400 mb-1">Hiệu quả cảm nhận (1–5)</label>
+                            <select name="effectiveness" required class="w-full bg-zinc-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="5">5 — Rất tốt</option><option value="4">4 — Tốt</option><option value="3" selected>3 — Ổn</option><option value="2">2 — Chưa tốt</option><option value="1">1 — Kém</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-gray-400 mb-1">Năng lượng của hội viên (1–5)</label>
+                            <select name="energy" required class="w-full bg-zinc-900 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
+                                <option value="5">5 — Rất sung sức</option><option value="4">4 — Tốt</option><option value="3" selected>3 — Bình thường</option><option value="2">2 — Hơi mệt</option><option value="1">1 — Kiệt sức</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold uppercase text-gray-400 mb-1">Ghi chú / hướng tập lần sau</label>
+                        <textarea name="notes" rows="2" maxlength="2000" placeholder="Kỹ thuật, mức tạ, phản hồi của hội viên, lưu ý cho buổi tiếp theo..." class="w-full bg-zinc-900 border border-white/15 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-brand-red resize-y"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 bg-brand-red hover:bg-red-700 text-white rounded-lg text-xs font-bold uppercase">Lưu nhật ký</button>
+                    </div>
+                </form>
+            `;
+            editor.classList.remove('hidden');
+            const form = editor.querySelector('form');
+            form.elements.focus.value = existingSession?.focus || 'full_body';
+            form.elements.durationMinutes.value = existingSession?.durationMinutes || 60;
+            form.elements.exercises.value = (existingSession?.exercises || []).join('\n');
+            form.elements.effectiveness.value = existingSession?.effectiveness || 3;
+            form.elements.energy.value = existingSession?.energy || 3;
+            form.elements.notes.value = existingSession?.notes || '';
+            form.addEventListener('submit', event => handleCoachTrainingSubmit(event, booking));
+        }
+
+        async function handleCoachTrainingSubmit(event, booking) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const submit = event.submitter;
+            const exercises = form.elements.exercises.value
+                .split(/\r?\n/)
+                .map(exercise => exercise.trim())
+                .filter(Boolean);
+            if (exercises.length > 30) {
+                showToast('Mỗi buổi tập có thể ghi tối đa 30 bài tập.');
+                return;
+            }
+            if (submit) submit.disabled = true;
+            try {
+                await OceanApp.saveTrainingSession(booking.id, {
+                    focus: form.elements.focus.value,
+                    durationMinutes: Number(form.elements.durationMinutes.value),
+                    exercises,
+                    effectiveness: Number(form.elements.effectiveness.value),
+                    energy: Number(form.elements.energy.value),
+                    notes: form.elements.notes.value.trim()
+                });
+                await refreshCoachBookings();
+                showToast('Đã lưu nhật ký buổi tập cho hội viên.');
+            } catch (error) {
+                showToast(`Không thể lưu nhật ký buổi tập: ${error.message}`);
+            } finally {
+                if (submit) submit.disabled = false;
+            }
         }
 
         async function refreshCoachBookings() {
@@ -2782,7 +3120,116 @@
                 }
             }
 
+            let trainingSessions = [];
+            try {
+                trainingSessions = await OceanApp.getTrainingSessions();
+                renderMemberTrainingProgress(trainingSessions, myBookings);
+            } catch (error) {
+                showToast(`Không thể tải nhật ký buổi tập: ${error.message}`);
+                renderMemberTrainingProgress([], myBookings, error.message);
+            }
+
             document.getElementById('member-portal-modal').classList.remove('hidden');
+        }
+
+        function renderMemberTrainingProgress(trainingSessions, bookings, errorMessage = '') {
+            const summary = document.getElementById('member-training-summary');
+            const recommendation = document.getElementById('member-training-recommendation');
+            const history = document.getElementById('member-training-history');
+            summary.replaceChildren();
+            history.replaceChildren();
+
+            if (errorMessage) {
+                recommendation.textContent = `Chưa thể tải tiến độ tập luyện: ${errorMessage}`;
+                history.textContent = 'Vui lòng thử tải lại sau.';
+                return;
+            }
+
+            const sessions = [...trainingSessions].sort((left, right) =>
+                String(right.date).localeCompare(String(left.date))
+            );
+            const totalExercises = sessions.reduce((total, session) =>
+                total + (Array.isArray(session.exercises) ? session.exercises.length : 0), 0
+            );
+            const averageDuration = sessions.length
+                ? Math.round(sessions.reduce((total, session) => total + session.durationMinutes, 0) / sessions.length)
+                : 0;
+            const averageEffectiveness = sessions.length
+                ? (sessions.reduce((total, session) => total + session.effectiveness, 0) / sessions.length).toFixed(1)
+                : '—';
+            const stats = [
+                ['Buổi tập', sessions.length],
+                ['Bài tập đã ghi', totalExercises],
+                ['Thời lượng TB', sessions.length ? `${averageDuration} phút` : '—'],
+                ['Hiệu quả TB', sessions.length ? `${averageEffectiveness}/5` : '—']
+            ];
+            for (const [label, value] of stats) {
+                const card = document.createElement('div');
+                card.className = 'p-3 bg-white/5 border border-white/10 rounded-xl';
+                const valueElement = document.createElement('div');
+                valueElement.className = 'text-xl font-black text-white';
+                valueElement.textContent = value;
+                const labelElement = document.createElement('div');
+                labelElement.className = 'text-[10px] uppercase tracking-wide text-gray-400 mt-1';
+                labelElement.textContent = label;
+                card.append(valueElement, labelElement);
+                summary.appendChild(card);
+            }
+
+            if (!sessions.length) {
+                recommendation.textContent = 'Chưa có nhật ký buổi tập. HLV có thể ghi lại sau khi hoàn thành ca dạy để bắt đầu theo dõi tiến độ và gợi ý buổi tiếp theo.';
+                history.textContent = 'Nhật ký sẽ hiển thị tại đây sau buổi tập đầu tiên.';
+                return;
+            }
+
+            const latest = sessions[0];
+            const nextFocus = {
+                full_body: 'upper_body',
+                upper_body: 'lower_body',
+                lower_body: 'upper_body',
+                cardio: 'full_body',
+                recovery: 'full_body',
+                other: 'full_body'
+            };
+            const averageRating = Number(averageEffectiveness);
+            let suggestion;
+            if (latest.effectiveness <= 2 || latest.energy <= 2) {
+                suggestion = 'Buổi gần nhất có hiệu quả hoặc năng lượng thấp. Nên trao đổi với HLV để ưu tiên phục hồi, điều chỉnh cường độ và thời lượng trước khi tập nặng trở lại.';
+            } else if (averageRating < 3) {
+                suggestion = 'Hiệu quả trung bình đang thấp. HLV nên rà soát kỹ thuật, mức tải và mục tiêu để điều chỉnh giáo án phù hợp hơn.';
+            } else {
+                const focus = trainingFocusLabels[nextFocus[latest.focus] || 'full_body'];
+                suggestion = `Buổi gần nhất (${trainingFocusLabels[latest.focus] || trainingFocusLabels.other}) đạt ${latest.effectiveness}/5. Có thể tham khảo trọng tâm ${focus} cho buổi tiếp theo, đồng thời giữ mức tải phù hợp và chỉ tăng khi kỹ thuật ổn định.`;
+            }
+            recommendation.textContent = `Gợi ý tham khảo: ${suggestion} Đây là gợi ý từ nhật ký, HLV cần điều chỉnh theo thể trạng thực tế.`;
+
+            const bookingsById = new Map(bookings.map(booking => [booking.id, booking]));
+            for (const session of sessions.slice(0, 10)) {
+                const card = document.createElement('article');
+                card.className = 'p-4 bg-white/5 border border-white/10 rounded-xl';
+                const booking = bookingsById.get(session.bookingId);
+                const title = document.createElement('div');
+                title.className = 'font-bold text-white text-sm';
+                title.textContent = `${session.date} • ${trainingFocusLabels[session.focus] || trainingFocusLabels.other}`;
+                const metrics = document.createElement('div');
+                metrics.className = 'text-xs text-gray-300 mt-1';
+                const exerciseCount = Array.isArray(session.exercises) ? session.exercises.length : 0;
+                metrics.textContent = `${session.durationMinutes} phút • ${exerciseCount} bài • Hiệu quả ${session.effectiveness}/5 • Năng lượng ${session.energy}/5${booking?.coachName ? ` • HLV ${booking.coachName}` : ''}`;
+                card.append(title, metrics);
+                if (Array.isArray(session.exercises) && session.exercises.length) {
+                    const exercises = document.createElement('p');
+                    exercises.className = 'text-xs text-gray-400 mt-2';
+                    exercises.textContent = `Bài tập: ${session.exercises.join(' · ')}`;
+                    card.appendChild(exercises);
+                }
+                if (session.notes) {
+                    const notes = document.createElement('p');
+                    notes.className = 'text-xs text-gray-400 mt-2';
+                    notes.textContent = `Ghi chú: ${session.notes}`;
+                    card.appendChild(notes);
+                }
+                history.appendChild(card);
+            }
         }
 
         function closeMemberPortalModal() {

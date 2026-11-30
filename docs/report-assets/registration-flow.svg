@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
+  <defs>
+    <style>
+      .bg{fill:#101214}.node{fill:#20262b;stroke:#64707a;stroke-width:3}.decision{fill:#302226;stroke:#e50914;stroke-width:3}
+      .good{fill:#1c3025;stroke:#22c55e;stroke-width:3}.txt{font:700 23px Arial,sans-serif;fill:#fff;text-anchor:middle}
+      .small{font:500 19px Arial,sans-serif;fill:#e5e7eb;text-anchor:middle}.line{stroke:#aab3ba;stroke-width:4;fill:none}
+      .label{font:700 18px Arial,sans-serif;fill:#fca5a5;text-anchor:middle}
+    </style>
+    <marker id="arr" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#aab3ba"/></marker>
+  </defs>
+  <rect class="bg" width="1600" height="760" rx="24"/>
+  <rect class="node" x="45" y="290" width="230" height="120" rx="18"/>
+  <text class="txt" x="160" y="337">Biểu mẫu</text><text class="small" x="160" y="374">Tên · điện thoại</text>
+  <rect class="node" x="360" y="290" width="250" height="120" rx="18"/>
+  <text class="txt" x="485" y="337">POST /api/register</text><text class="small" x="485" y="374">JSON · same-origin</text>
+  <path class="line" marker-end="url(#arr)" d="M275 350H350"/>
+  <path class="line" marker-end="url(#arr)" d="M610 350H695"/>
+  <polygon class="decision" points="800,260 905,350 800,440 695,350"/>
+  <text class="txt" x="800" y="342">Kiểm tra</text><text class="small" x="800" y="374">đầu vào</text>
+  <path class="line" marker-end="url(#arr)" d="M905 350H995"/>
+  <rect class="node" x="1005" y="290" width="250" height="120" rx="18"/>
+  <text class="txt" x="1130" y="337">Rate limit</text><text class="small" x="1130" y="374">giới hạn request</text>
+  <path class="line" marker-end="url(#arr)" d="M1255 350H1335"/>
+  <rect class="good" x="1345" y="290" width="220" height="120" rx="18"/>
+  <text class="txt" x="1455" y="337">Lưu dữ liệu</text><text class="small" x="1455" y="374">DB hoặc JSON*</text>
+  <path class="line" marker-end="url(#arr)" d="M800 440V565H525V620"/>
+  <text class="label" x="670" y="535">Không hợp lệ</text>
+  <rect class="decision" x="355" y="620" width="340" height="95" rx="18"/>
+  <text class="txt" x="525" y="660">400 / 403 / 429</text><text class="small" x="525" y="692">Thông báo lỗi, không báo thành công</text>
+  <path class="line" marker-end="url(#arr)" d="M1455 410V560H1130V620"/>
+  <text class="label" x="1300" y="535">Hợp lệ</text>
+  <rect class="good" x="965" y="620" width="330" height="95" rx="18"/>
+  <text class="txt" x="1130" y="660">201 Created</text><text class="small" x="1130" y="692">ID và trạng thái phản hồi</text>
+  <text class="small" x="800" y="100">Luồng đăng ký tư vấn — phần lưu phụ thuộc backend đã chọn</text>
+  <text class="small" x="800" y="145">* Cloud: Supabase; local: tệp JSON. Hai chế độ không có cùng phạm vi.</text>
+</svg>

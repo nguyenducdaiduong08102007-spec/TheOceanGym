@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <style>
+      .bg{fill:#101214}.entity{fill:#20262b;stroke:#38bdf8;stroke-width:3}.accent{fill:#2b2021;stroke:#e50914;stroke-width:3}
+      .txt{font:700 24px Arial,sans-serif;fill:#fff;text-anchor:middle}.small{font:500 18px Arial,sans-serif;fill:#e5e7eb;text-anchor:middle}
+      .line{stroke:#9ba5ad;stroke-width:3;fill:none}.label{font:500 16px Arial,sans-serif;fill:#c5cbd0;text-anchor:middle}
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="980" rx="24"/>
+  <rect class="accent" x="90" y="85" width="300" height="170" rx="18"/><text class="txt" x="240" y="132">registrations</text><text class="small" x="240" y="174">name · phone · goal</text><text class="small" x="240" y="210">source · status · submitted_at</text>
+  <rect class="accent" x="490" y="85" width="260" height="170" rx="18"/><text class="txt" x="620" y="132">revenue</text><text class="small" x="620" y="174">amount · created_at</text><text class="small" x="620" y="210">ghi nhận bởi admin</text>
+  <rect class="entity" x="875" y="85" width="270" height="170" rx="18"/><text class="txt" x="1010" y="132">members</text><text class="small" x="1010" y="174">username · password_hash</text><text class="small" x="1010" y="210">profile · status</text>
+  <rect class="entity" x="1260" y="85" width="270" height="170" rx="18"/><text class="txt" x="1395" y="132">coaches</text><text class="small" x="1395" y="174">username · password_hash</text><text class="small" x="1395" y="210">profile · status</text>
+  <rect class="entity" x="90" y="405" width="300" height="170" rx="18"/><text class="txt" x="240" y="452">coach_applications</text><text class="small" x="240" y="494">profile · experience</text><text class="small" x="240" y="530">status · coach_id</text>
+  <rect class="entity" x="490" y="405" width="260" height="170" rx="18"/><text class="txt" x="620" y="452">bookings</text><text class="small" x="620" y="494">member_id · coach_id</text><text class="small" x="620" y="530">date · slot · status</text>
+  <rect class="entity" x="875" y="405" width="270" height="170" rx="18"/><text class="txt" x="1010" y="452">training_sessions</text><text class="small" x="1010" y="494">booking_id (unique)</text><text class="small" x="1010" y="530">focus · duration · exercises</text>
+  <rect class="entity" x="1260" y="405" width="270" height="170" rx="18"/><text class="txt" x="1395" y="452">reviews / posts</text><text class="small" x="1395" y="494">ratings · content</text><text class="small" x="1395" y="530">community feed</text>
+  <rect class="entity" x="490" y="735" width="260" height="170" rx="18"/><text class="txt" x="620" y="782">conversations</text><text class="small" x="620" y="824">participant · role</text><text class="small" x="620" y="860">coach_id (optional)</text>
+  <rect class="entity" x="875" y="735" width="270" height="170" rx="18"/><text class="txt" x="1010" y="782">messages</text><text class="small" x="1010" y="824">conversation_id</text><text class="small" x="1010" y="860">sender · content · sent_at</text>
+  <path class="line" d="M390 170H480M1010 255V395M1395 255V395M750 490H865M390 490H480M620 575V725M750 820H865"/>
+  <text class="label" x="800" y="947">Sơ đồ khái quát: không thể hiện đầy đủ mọi cột, chỉ mục, ràng buộc và chính sách RLS.</text>
+</svg>
